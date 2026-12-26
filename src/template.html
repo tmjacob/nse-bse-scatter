@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NSE and BSE Scatter: price and volume changes of Indian shares</title>
+<meta name="description" content="Percentage change in volume against percentage change in closing price for every active share on the National Stock Exchange and BSE, over any number of trading days.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap">
+<style>/*CSS*/</style></head><body>
+<header><div class="in"><div><h1>NSE and BSE Scatter</h1><p>Every active share on India's two stock exchanges, placed by how much its volume and its closing price changed over the last <b id="kword">k</b>.</p></div>
+<form id="ctl" autocomplete="off">
+<div class="kbox"><label for="k">Trading days back, k</label><div class="step"><button type="button" id="kless" aria-label="One day fewer">−</button><input type="number" id="k" min="1" value="5" inputmode="numeric"><button type="button" id="kmore" aria-label="One day more">+</button></div><div id="kset" class="chips"></div></div>
+<label>Latest day, t<select id="t"></select></label>
+<label>Find a share<input type="search" id="find" list="names" placeholder="Ticker or company"><datalist id="names"></datalist></label>
+<label class="secbox">Market sector<select id="sector"></select></label>
+</form><p id="fresh"><span id="msg" role="status"></span><button type="button" id="again">Check for new prices</button></p></div></header>
+<main>
+<section class="in" id="plots">
+<div class="bar"><div class="seg" id="mk" role="group" aria-label="Exchange"><button type="button" data-v="both" aria-pressed="true">Both</button><button type="button" data-v="NSE" aria-pressed="false">NSE</button><button type="button" data-v="BSE" aria-pressed="false">BSE</button></div>
+<label>Across<select id="ax"></select></label><button type="button" id="swap" aria-label="Swap the two axes" title="Swap the two axes">⇄</button><label>Up<select id="ay"></select></label>
+<label>Shares<select id="seg"><option value="all">All shares</option><option value="main">Main board</option><option value="sme">SME platform</option></select></label>
+<label>Turnover on day t<select id="floor"><option value="0">Any</option><option value="1e5">₹1 lakh or more</option><option value="1e6">₹10 lakh or more</option><option value="1e7">₹1 crore or more</option><option value="1e8">₹10 crore or more</option><option value="1e9">₹100 crore or more</option></select></label>
+<label>Ticker labels<select id="lab"><option value="auto">Where they fit</option><option value="all">On every point</option><option value="none">Off</option></select></label></div>
+<div class="bar thin"><label class="ck"><input type="checkbox" id="log" checked>Log scale for volume</label><label class="ck"><input type="checkbox" id="size" checked>Dot size shows turnover</label><label class="ck"><input type="checkbox" id="fit">Regression line</label><label class="ck"><input type="checkbox" id="mark">Ring the outliers</label><label class="ck"><input type="checkbox" id="adj" checked>Adjust for splits</label>
+<span class="zoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button><button type="button" id="reset">Reset view</button><button type="button" id="full">Show every point</button></span></div>
+<p id="warn" class="warn" role="status" hidden></p><div id="panels"></div>
+<p class="hint">Touch or click a point for its details. Drag to move, use + and − or pinch to zoom: more tickers appear as you zoom in.</p>
+</section>
+<section class="in" id="numbers"><h2>What the points say</h2><div id="stats" class="scroll"></div><p id="read"></p></section>
+<section class="in" id="outbox"><h2>Outliers and extreme values</h2><p id="outnote"></p><div id="fences" class="scroll"></div>
+<div class="bar"><div class="seg" id="omk" role="group" aria-label="Exchange in the outlier list"><button type="button" data-v="NSE" aria-pressed="true">NSE</button><button type="button" data-v="BSE" aria-pressed="false">BSE</button></div><label class="wide">Type<select id="okind"><option value="1">Outliers and extreme values</option><option value="2">Extreme values only</option></select></label><label class="wide">Unusual change in<select id="oin"></select></label><button type="button" id="oxl" class="xl">Outliers to Excel</button></div>
+<div class="scroll" id="otable"></div><div class="bar"><button type="button" id="oprev">Previous</button><span id="opage"></span><button type="button" id="onext">Next</button></div></section>
+<section class="in" id="tablebox"><h2>All shares as a table</h2><div class="bar"><div class="seg" id="tmk" role="group" aria-label="Exchange in the table"><button type="button" data-v="NSE" aria-pressed="true">NSE</button><button type="button" data-v="BSE" aria-pressed="false">BSE</button></div><button type="button" id="xl" class="xl">Changes to Excel</button><button type="button" id="xld" class="xl">Daily values to Excel</button><span id="xnote" role="status"></span></div><div class="scroll" id="table"></div><div class="bar"><button type="button" id="prev">Previous</button><span id="page"></span><button type="button" id="next">Next</button></div></section>
+<section class="in cols" id="method"><div><h2>How the change is computed</h2>
+<p>For each share the page collects the daily values <math><mo>(</mo><msub><mi>Y</mi><mi>t</mi></msub><mo>,</mo><msub><mi>Y</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>Y</mi><mrow><mi>t</mi><mo>−</mo><mi>k</mi></mrow></msub><mo>)</mo></math> of every attribute, where t is the latest day and k is the number of trading days you choose. The percentage change is</p>
+<math display="block"><mfrac><mrow><msub><mi>Y</mi><mi>t</mi></msub><mo>−</mo><msub><mi>Y</mi><mrow><mi>t</mi><mo>−</mo><mi>k</mi></mrow></msub></mrow><msub><mi>Y</mi><mrow><mi>t</mi><mo>−</mo><mi>k</mi></mrow></msub></mfrac><mo>×</mo><mn>100</mn></math>
+<ul><li>A share that did not trade on day t or day t−k takes its previous available value. The details show the dates used.</li><li>A volume can rise by thousands of percent but never fall by more than 100%. The log scale gives a doubling and a halving the same distance from zero.</li><li>Splits, bonus issues and demergers would look like falls in price, so earlier values are rescaled. Up to 30 October 2026 they come from the exchanges' lists. After that they are read from the opening price: a drop of more than 23% cannot be ordinary trading for most shares. Small bonus issues, such as 1 for 4, can be missed after that date. The details of a share say when a rescaling was made. Dividends are not adjusted.</li></ul></div>
+<div><h2>Where the data come from</h2><p>Official end-of-day files (UDiFF Common Bhavcopy) published by the <a href="https://www.nseindia.com/all-reports" target="_blank" rel="noopener">National Stock Exchange</a> and <a href="https://www.bseindia.com/markets/marketinfo/BhavCopy.aspx" target="_blank" rel="noopener">BSE</a>. Shares only: funds, bonds and government securities are left out. Days before December 2026 come from the free copy of these files kept by <a href="https://github.com/tejhq/tej-bazaar" target="_blank" rel="noopener">TejHQ</a>.</p>
+<p id="datanote"></p><p>The page collects newer days by itself: when it opens, every 30 minutes while it stays open, and when you return to it. They come from the daily copy kept at <a href="https://github.com/gokuln-oss/bse-bhavcopy-sync" target="_blank" rel="noopener">bse-bhavcopy-sync</a> on GitHub. New prices appear there in the evening of each trading day. You can also add days yourself:</p>
+<p><label class="filebtn"><input type="file" id="file" accept=".csv,text/csv" multiple>Add Bhavcopy files (CSV)</label></p><p id="secnote"></p><p>For teaching and research. Not investment advice.</p></div></section>
+</main>
+<footer><div class="in"><h2>About the author</h2><div id="author"></div></div></footer>
+<div id="tip" hidden></div><aside id="card" role="dialog" aria-label="Share details" hidden></aside>
+<script type="text/plain" id="data">/*DATA*/</script>
+<script type="application/json" id="sector-data">/*SECTORS*/</script>
+<script type="application/json" id="author-data">/*AUTHOR*/</script>
+<script>/*CORE*/</script>
+<script>/*XLSX*/</script>
+<script>/*APP*/</script>
+</body></html>
